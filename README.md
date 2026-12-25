@@ -27,7 +27,7 @@ Node 24 or newer.
 ## Daily data
 Run `npm run data`, then publish only `public/data/*`. Nothing else has to change. If the script refuses, keep yesterday's data: the app tells people how old it is.
 
-Phone apps carry a copy of the data. Build them with `VITE_DATA_URL=https://<site>/data/` so that they also download the newest list. That address must be public.
+Phone apps carry a copy of the data. Build them with `VITE_DATA_URL=https://prizequest.vercel.app/data/` so that they also download the newest list. That address must be public.
 
 ## Stores
 - Android: the debug app uses a test key (`android/app/test.keystore`, kept out of the repository; without it Gradle uses its own). For Google Play set `UPLOAD_KEYSTORE`, `UPLOAD_PASSWORD` and `UPLOAD_ALIAS` before `npm run android`, and keep that key safe outside this folder. Raise `versionCode` for each upload.
