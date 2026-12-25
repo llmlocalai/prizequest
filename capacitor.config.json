@@ -1,0 +1,9 @@
+{
+  "appId": "app.prizewatch",
+  "appName": "Prize watch",
+  "webDir": "dist",
+  "backgroundColor": "#e4002b",
+  "android": { "allowMixedContent": false, "webContentsDebuggingEnabled": false },
+  "ios": { "contentInset": "never" },
+  "plugins": { "LocalNotifications": { "iconColor": "#e4002b" } }
+}

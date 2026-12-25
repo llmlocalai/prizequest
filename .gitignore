@@ -1,0 +1,15 @@
+node_modules/
+dist/
+android/.gradle/
+android/build/
+android/app/build/
+android/capacitor-cordova-android-plugins/build/
+android/local.properties
+ios/App/build/
+*.apk
+*.aab
+ios/App/CapApp-SPM/symlinks/
+*.keystore
+*.jks
+.env*
+.vercel/

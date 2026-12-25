@@ -1,0 +1,17 @@
+{
+ "schema": 1,
+ "updated": "2026-12-25T12:38:44Z",
+ "exported": "2026-12-25T17:30:00.000Z",
+ "contests": 829,
+ "bounties": 595,
+ "youth": 59,
+ "team": 14,
+ "status": {
+  "proof": 130,
+  "read": 262,
+  "part": 281,
+  "none": 154,
+  "conflict": 2
+ },
+ "removed": 51
+}
