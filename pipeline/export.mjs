@@ -18,6 +18,8 @@ export const PERSONAL = /\b(my son|your son|my profile|your profile|your (?:lapt
 const list = v => (Array.isArray(v) ? v : []);
 const tidy = s => (typeof s === 'string' ? s.replace(/([:：]) ?[:：] ?/g, '$1 ') : s);
 const pair = (en, zh) => ((en = tidy(en)), (zh = tidy(zh)), en ? (zh && zh !== en ? [en, zh] : [en]) : undefined);
+// A feed without a duration says "0 hours".
+const timed = s => s?.replace(/, 0 hours(?=\.)|，时长 0 小时/, '');
 const http = u => (/^https?:\/\//.test(u || '') ? u : '');
 const clean = o => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined && v !== null && v !== '' && v !== false && !(Array.isArray(v) && !v.length) && !(typeof v === 'object' && !Array.isArray(v) && !Object.keys(v).length)));
 
@@ -31,7 +33,7 @@ const a3 = x => (x[2] ? 3 : x[1] ? 2 : 1);
 export function convert(c, now) {
   const z = c.zh || {}, v = c.v || {}, f = facts(v), lim = c.lim || {};
   const o = {
-    id: c.id.replace(/[^\w.-]/g, '_'), title: pair(c.title, z.title), org: pair(c.org, z.org), on: c.on, sum: pair(v.is?.[0] || c.summary, v.is?.[1] || z.summary),
+    id: c.id.replace(/[^\w.-]/g, '_'), title: pair(c.title, z.title), org: pair(c.org, z.org), on: c.on, sum: pair(timed(v.is?.[0] || c.summary), timed(v.is?.[1] || z.summary)),
     url: http(c.url), kind: c.kind || 'contest', topics: list(c.topics), cat: c.cat, region: c.region, due: c.due || undefined,
     dueKind: c.dueKind, submit: c.submit && c.submit !== c.due ? c.submit : undefined, start: c.start, added: c.added, hours: c.hours || undefined, reg: c.reg ?? undefined,
     field: c.field || undefined, basis: c.fieldKind, usd: c.usd || undefined, slots: list(c.slots), split: c.splitGuess ? 1 : undefined, most: c.most || undefined,
@@ -64,6 +66,8 @@ function correct(items) {
     if (s.restrict) { c.restrict = s.restrict[0]; (c.zh ||= {}).restrict = s.restrict[1]; }
     if (s.dueISO) { c.due = s.dueISO; c.submit = s.dueISO; }
     for (const k of ['who', 'due', 'prize', 'do']) if (s[k]) f[k] = s[k];
+    if ('usd' in s) { c.usd = s.usd; c.slots = s.slots; }
+    if (s.prize) { c.prize = s.prize[0]; (c.zh ||= {}).prize = s.prize[1]; }
     if (s.who) { c.who = s.who[0]; (c.zh ||= {}).who = s.who[1]; }
     c.v.on = r.on;
     log.push(`${r.id}: applied`);
@@ -71,9 +75,21 @@ function correct(items) {
   return log;
 }
 
+// Organiser wording that a reader found for a fact that had none. It counts only while the fact still says the same.
+function evidence(items) {
+  const byId = new Map(items.map(c => [c.id, c])), log = [];
+  for (const r of read(join(here, 'evidence.json'))) {
+    const v = byId.get(r.id)?.v, f = v?.f;
+    if (!f || Object.entries(r.when).some(([k, t]) => f[k]?.[0] !== t)) { log.push(`${r.id}: the facts changed, read it again`); continue; }
+    for (const [k, q] of Object.entries(r.quote)) if (!f[k][2]) f[k] = [f[k][0], f[k][1] || '', q];
+    if (!v.on || v.on < r.on) v.on = r.on;
+  }
+  return log;
+}
+
 export function build(dir, now) {
   const d = read(join(dir, 'data.json')), y = read(join(dir, 'youth.json')), t = read(join(dir, 'teamup.json'));
-  const log = correct(d.items), open = c => !c.due || Date.parse(c.due) > now;
+  const log = [...correct(d.items), ...evidence(d.items)], open = c => !c.due || Date.parse(c.due) > now;
   const all = d.items.filter(open).map(c => convert(c, now));
   const contests = all.filter(c => c.kind !== 'bounty'), bounties = all.filter(c => c.kind === 'bounty');
   const minors = new Set(y.main);
@@ -107,7 +123,7 @@ export function problems({ out }, now, previous) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [dir, dest] = process.argv.slice(2), i = process.argv.indexOf('--now'), now = i > 0 ? Date.parse(process.argv[i + 1]) : Date.now();
   const r = build(dir, now), prev = existsSync(join(dest, 'meta.json')) ? read(join(dest, 'meta.json')) : null, bad = problems(r, now, prev);
-  for (const l of r.log) console.log('correction', l);
+  for (const l of r.log) console.log('note', l);
   if (bad.length) { console.error('NOT WRITTEN\n' + bad.slice(0, 40).join('\n')); process.exit(1); }
   mkdirSync(dest, { recursive: true });
   // One record per line keeps daily changes readable in a diff.

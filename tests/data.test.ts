@@ -9,3 +9,8 @@ describe.runIf(existsSync(new URL('meta.json', d)))('shipped data', () => {
   it('holds nothing personal', async () => { const { PERSONAL, PRIVATE } = await import('../pipeline/export.mjs' as string); expect(JSON.stringify(all)).not.toMatch(PERSONAL); expect(JSON.stringify(all)).not.toMatch(PRIVATE); });
   it('has Chinese for every title or a title that needs none', () => { const miss = all.filter(c => c.sum && !c.sum[1] && /[a-z]{4}/i.test(c.sum[0])); expect(miss.map(c => c.id)).toEqual([]); });
 });
+it('keeps a reader\'s proof only while the fact is unchanged, and never invents a duration', async () => {
+  const L: any[] = JSON.parse(readFileSync(new URL('../pipeline/evidence.json', import.meta.url), 'utf8')), have = new Map<string, any>(read('contests').map((c: any) => [c.id, c]));
+  for (const r of L) { expect(Object.keys(r.quote)).toEqual(Object.keys(r.when)); const c = have.get(r.id); if (c && Object.entries(r.when).every(([k, t]) => c.facts[k]?.[0] === t)) for (const k of Object.keys(r.quote)) expect(c.facts[k][2], `${r.id} ${k}`).toBeTruthy(); }
+  for (const c of have.values()) expect(c.sum?.join(' ') || '', c.id).not.toMatch(/\b0 hours|时长 0 小时/);
+});

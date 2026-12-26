@@ -18,6 +18,7 @@ Node 24 or newer.
 ## Where things are
 - `pipeline/export.mjs` turns the research files into app data, removes private wording and closed contests, and refuses bad data.
 - `pipeline/gate.mjs` decides how far a contest is confirmed. **Confirmed** needs an official source, a read date within 14 days, and proof for the deadline, prize, entry rules and submission. Do not loosen it to raise the number.
+- `pipeline/corrections.json` replaces a wrong fact, and `pipeline/evidence.json` adds the organiser wording for a fact that had none. Both apply only while the original fact is unchanged.
 - `pipeline/text/*.json` holds translated descriptions by their English wording, so a changed description never shows an old translation. Numbers must match.
 - `src/lib` holds scoring, search, plans, storage and phone features. `src/i18n` holds the six languages. `src/ui` holds the screens.
 - `src/lib/scene.ts` draws the 3D contest map and the odds board with three.js. It loads only when needed, and every screen also works without 3D.
