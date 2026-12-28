@@ -19,7 +19,9 @@ const list = v => (Array.isArray(v) ? v : []);
 const tidy = s => (typeof s === 'string' ? s.replace(/([:：]) ?[:：] ?/g, '$1 ') : s);
 const pair = (en, zh) => ((en = tidy(en)), (zh = tidy(zh)), en ? (zh && zh !== en ? [en, zh] : [en]) : undefined);
 // A feed without a duration says "0 hours".
-const timed = s => s?.replace(/, 0 hours(?=\.)|，时长 0 小时/, '');
+const timed = s => whole(s?.replace(/, 0 hours(?=\.)|，时长 0 小时/, ''));
+// Some feeds cut a long description in the middle of a word. Keep the whole sentences only.
+export const whole = s => (!s || s.length < 130 || /[.!?。！？)）"”…]\s*$/.test(s) ? s : s.match(/^.*(?:[.!?](?=\s)|[。！？])/s)?.[0] || s);
 const http = u => (/^https?:\/\//.test(u || '') ? u : '');
 const clean = o => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined && v !== null && v !== '' && v !== false && !(Array.isArray(v) && !v.length) && !(typeof v === 'object' && !Array.isArray(v) && !Object.keys(v).length)));
 

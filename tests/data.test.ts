@@ -14,3 +14,7 @@ it('keeps a reader\'s proof only while the fact is unchanged, and never invents 
   for (const r of L) { expect(Object.keys(r.quote)).toEqual(Object.keys(r.when)); const c = have.get(r.id); if (c && Object.entries(r.when).every(([k, t]) => c.facts[k]?.[0] === t)) for (const k of Object.keys(r.quote)) expect(c.facts[k][2], `${r.id} ${k}`).toBeTruthy(); }
   for (const c of have.values()) expect(c.sum?.join(' ') || '', c.id).not.toMatch(/\b0 hours|时长 0 小时/);
 });
+it('ends a cut description at its last whole sentence', async () => {
+  const { whole } = await import('../pipeline/export.mjs' as string), full = 'Build an app. '.repeat(12).trim();
+  expect(whole(full + ' Cash aw')).toBe(full); expect(whole(full)).toBe(full); expect(whole('Themes: Fintech')).toBe('Themes: Fintech');
+});
