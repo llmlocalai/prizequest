@@ -4,6 +4,7 @@
 //   node pipeline/text.mjs check                        checks every translation
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { made } from './shapes.mjs';
 
 export const LANGS = ['es', 'fr', 'ar', 'hi'];
 const HERE = fileURLToPath(new URL('./text/', import.meta.url)), file = l => `${HERE}${l}.json`;
@@ -19,12 +20,12 @@ export function wrong(lang, en, tr) {
   if (tr.length > en.length * 2.2 + 40) return 'much longer than the original';
   return '';
 }
-export const usable = (lang, out) => { const all = read(lang); return Object.fromEntries(wanted(out).filter(e => all[e] && !wrong(lang, e, all[e])).map(e => [e, all[e]])); };
+export const usable = (lang, out) => { const all = read(lang); return Object.fromEntries(wanted(out).map(e => [e, all[e] || made(lang, e)]).filter(([e, x]) => x && !wrong(lang, e, x))); };
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [cmd, lang, arg] = process.argv.slice(2), data = k => JSON.parse(readFileSync(new URL(`../public/data/${k}.json`, import.meta.url), 'utf8'));
   if (cmd !== 'check' && !LANGS.includes(lang)) { console.error('Languages: ' + LANGS.join(', ')); process.exit(1); }
-  if (cmd === 'todo') { const have = read(lang); console.log(JSON.stringify(wanted({ team: data('team'), youth: data('youth'), contests: data('contests'), bounties: [] }).filter(e => !have[e]).slice(0, +arg || 60), null, 1)); }
+  if (cmd === 'todo') { const have = read(lang); console.log(JSON.stringify(wanted({ team: data('team'), youth: data('youth'), contests: data('contests'), bounties: [] }).filter(e => !have[e] && !made(lang, e)).slice(0, +arg || 60), null, 1)); }
   if (cmd === 'add') writeFileSync(file(lang), JSON.stringify({ ...read(lang), ...JSON.parse(readFileSync(arg, 'utf8')) }, null, 1) + '\n');
   if (cmd === 'add' || cmd === 'check') { let n = 0; for (const l of LANGS) for (const [e, x] of Object.entries(read(l))) { const w = wrong(l, e, x); if (w) { n++; console.log(`${l}  ${w}\n    ${e}\n    ${x}`); } } console.log(n ? `${n} to fix` : 'all translations pass'); process.exitCode = n ? 1 : 0; }
 }

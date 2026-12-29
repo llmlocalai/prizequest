@@ -18,3 +18,8 @@ it('ends a cut description at its last whole sentence', async () => {
   const { whole } = await import('../pipeline/export.mjs' as string), full = 'Build an app. '.repeat(12).trim();
   expect(whole(full + ' Cash aw')).toBe(full); expect(whole(full)).toBe(full); expect(whole('Themes: Fintech')).toBe('Themes: Fintech');
 });
+it('translates patterned descriptions by rule in every language', async () => {
+  const { made } = await import('../pipeline/shapes.mjs' as string), { wrong } = await import('../pipeline/text.mjs' as string);
+  for (const l of ['es', 'fr', 'ar', 'hi']) for (const e of ['Themes: Low/No Code, Serverless.', 'Capture-the-flag security contest, jeopardy style, 24 hours.', 'Official Major League Hacking (2027 Season) hackathon · Pune, IN (In-Person).', 'Devfolio builder hackathon (Online) · tracks: AI, HealthTech.']) { expect(made(l, e), `${l} ${e}`).toBeTruthy(); expect(wrong(l, e, made(l, e))).toBe(''); }
+  expect(made('es', 'Themes: Something New.')).toBeUndefined();
+});

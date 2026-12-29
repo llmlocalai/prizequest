@@ -66,7 +66,7 @@ function correct(items) {
     const s = r.set;
     if (s.elig) c.elig = s.elig;
     if (s.restrict) { c.restrict = s.restrict[0]; (c.zh ||= {}).restrict = s.restrict[1]; }
-    if (s.dueISO) { c.due = s.dueISO; c.submit = s.dueISO; }
+    if (s.dueISO) { c.due = s.dueISO; c.submit = s.submitISO || s.dueISO; if (s.dueKind) c.dueKind = s.dueKind; }
     for (const k of ['who', 'due', 'prize', 'do']) if (s[k]) f[k] = s[k];
     if ('usd' in s) { c.usd = s.usd; c.slots = s.slots; }
     if (s.prize) { c.prize = s.prize[0]; (c.zh ||= {}).prize = s.prize[1]; }
