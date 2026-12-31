@@ -1,17 +1,16 @@
 {
  "schema": 1,
- "updated": "2026-12-30T12:41:45Z",
- "exported": "2026-12-30T13:44:27.144Z",
- "contests": 889,
- "bounties": 589,
+ "updated": "2026-12-31T12:37:01Z",
+ "exported": "2026-12-31T13:44:15.738Z",
+ "contests": 886,
+ "bounties": 583,
  "youth": 62,
  "team": 14,
  "status": {
-  "part": 310,
-  "proof": 191,
-  "none": 163,
-  "read": 224,
-  "conflict": 1
+  "part": 316,
+  "read": 212,
+  "proof": 203,
+  "none": 155
  },
- "removed": 57
+ "removed": 64
 }
